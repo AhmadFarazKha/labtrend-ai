@@ -1,0 +1,3 @@
+# Core library is pure Python stdlib - no dependencies.
+# Optional demo tooling only (charts + videos):
+Pillow>=10.0

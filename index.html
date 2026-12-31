@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LabTrend AI — Lab-Report Trend Guardian (Synthetic Demo)</title>
+<style>
+  :root{--teal:#0a5a6e;--teal2:#0e7c96;--green:#27ae60;--amber:#e67e22;--bg:#f2f8fb;--card:#fff;--ink:#17303c}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:linear-gradient(120deg,var(--teal),var(--teal2) 60%,#12a5a0);color:#fff;padding:28px 20px}
+  .wrap{max-width:1080px;margin:auto;padding:0 16px}
+  h1{margin:0 0 6px;font-size:2.2rem} .sub{opacity:.92;max-width:760px;line-height:1.5}
+  select{font-size:1rem;padding:8px 12px;border-radius:10px;border:0;margin-top:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:20px 0}
+  .card{background:var(--card);border-radius:16px;padding:18px;box-shadow:0 4px 18px rgba(10,90,110,.10)}
+  .big{font-size:2rem;font-weight:800;color:var(--teal)} .lbl{color:#5a7180;margin-top:4px;line-height:1.4}
+  .warn{background:#fff4e0;border:2px solid var(--amber);border-radius:14px;padding:14px 18px;font-weight:600}
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden}
+  th,td{padding:10px 12px;text-align:start;border-bottom:1px solid #e3edf2} th{background:var(--teal);color:#fff}
+  img.chart{width:100%;border-radius:14px;box-shadow:0 4px 18px rgba(10,90,110,.12);margin:10px 0}
+  h2{color:var(--teal)} footer{padding:26px 16px;color:#5a7180;text-align:center}
+  .pill{display:inline-block;background:#e2f4ea;color:#146c3c;border-radius:999px;padding:2px 10px;font-weight:700}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>LabTrend AI</h1>
+  <p class="sub" data-i18n="tagline"></p>
+  <label><span data-i18n="language"></span>
+    <select id="lang" aria-label="Language">
+      <option value="en">English</option><option value="ur">اردو</option>
+      <option value="ar">العربية</option><option value="zh">中文</option>
+    </select></label>
+</div></header>
+<main class="wrap">
+  <p class="warn" data-i18n="disclaimer" style="margin-top:20px"></p>
+  <section class="grid">
+    <div class="card"><div class="big">528</div><div class="lbl" data-i18n="stat_results"></div></div>
+    <div class="card"><div class="big">F1 1.00</div><div class="lbl" data-i18n="stat_flag"></div></div>
+    <div class="card"><div class="big">92.4%</div><div class="lbl" data-i18n="stat_trend"></div></div>
+    <div class="card"><div class="big">4 / 4</div><div class="lbl" data-i18n="stat_delta"></div></div>
+    <div class="card"><div class="big">4</div><div class="lbl" data-i18n="stat_abstain"></div></div>
+  </section>
+  <h2 data-i18n="followups"></h2>
+  <table><thead><tr>
+    <th data-i18n="th_patient"></th><th data-i18n="th_marker"></th>
+    <th data-i18n="th_latest"></th><th data-i18n="th_trend"></th><th data-i18n="th_score"></th>
+  </tr></thead><tbody id="rows"></tbody></table>
+  <h2 data-i18n="charts"></h2>
+  <img class="chart" src="outputs/hba1c_trends.png" alt="HbA1c trends chart">
+  <img class="chart" src="outputs/flag_counts.png" alt="Flag counts chart">
+  <img class="chart" src="outputs/followup_ranking.png" alt="Follow-up ranking chart">
+  <h2 data-i18n="how"></h2>
+  <p data-i18n="how_body" style="line-height:1.7"></p>
+</main>
+<footer><span data-i18n="author"></span> · github.com/AhmadFarazKha/labtrend-ai</footer>
+<script>
+const FOLLOWUPS=[
+ ["SYN-02","Fasting glucose","161.72 mg/dL","rising",3.46],
+ ["SYN-02","HbA1c","7.78 %","rising",2.18],
+ ["SYN-02","Triglycerides","273.43 mg/dL","rising",2.01],
+ ["SYN-02","LDL cholesterol","155.36 mg/dL","rising",1.84],
+ ["SYN-04","eGFR","60.48 mL/min/1.73m2","falling",1.57]];
+const I18N={
+en:{tagline:"A trend guardian for lab reports: unit-safe flagging, delta checks for possible sample errors, and a ranked list of what to discuss with your doctor first — in plain English and Urdu.",
+language:"Language",disclaimer:"Synthetic demo data only — educational, NOT a diagnosis. Always discuss your real reports with your doctor.",
+stat_results:"synthetic results (6 patients × 8 visits × 11 markers)",stat_flag:"reference-range flagging vs labelled ground truth",
+stat_trend:"trend-direction accuracy (61/66 series)",stat_delta:"injected sample errors caught by delta checks",
+stat_abstain:"safe abstains on missing/unknown units — never guesses",
+followups:"Discuss with your doctor first (ranked)",th_patient:"Patient",th_marker:"Marker",th_latest:"Latest",th_trend:"Trend",th_score:"Score",
+charts:"Real charts from the demo run",how:"How it works",
+how_body:"Reports are normalized to one unit scale, flagged against reference ranges, checked for impossible jumps, trended over time (slope per month, drift vs sudden jump), then ranked by severity × adverse trend. Suspected sample errors are excluded from trends and marked 'repeat test suggested'.",
+author:"Built by Ahmad Faraz Khan"},
+ur:{tagline:"لیب رپورٹس کا رجحان نگران: اکائیوں کی حفاظت کے ساتھ نشاندہی، ممکنہ نمونہ غلطی کی جانچ، اور ڈاکٹر سے پہلے زیرِ بحث لانے والی باتوں کی درجہ بند فہرست — سادہ اردو اور انگریزی میں۔",
+language:"زبان",disclaimer:"صرف مصنوعی ڈیمو ڈیٹا — تعلیمی مقصد، تشخیص نہیں۔ اپنی اصل رپورٹس ہمیشہ اپنے ڈاکٹر سے زیرِ بحث لائیں۔",
+stat_results:"مصنوعی نتائج (6 مریض × 8 ملاقاتیں × 11 نشانات)",stat_flag:"معمول کی حد کی نشاندہی بمقابلہ لیبل شدہ سچائی",
+stat_trend:"رجحان کی سمت کی درستگی (61/66 سلسلے)",stat_delta:"ڈیلٹا جانچ سے پکڑی گئی نمونہ غلطیاں",
+stat_abstain:"غائب یا نامعلوم اکائی پر محفوظ انکار — کبھی اندازہ نہیں",
+followups:"ڈاکٹر سے پہلے زیرِ بحث لائیں (درجہ بند)",th_patient:"مریض",th_marker:"نشان",th_latest:"تازہ قدر",th_trend:"رجحان",th_score:"اسکور",
+charts:"ڈیمو رن کے اصل چارٹس",how:"یہ کیسے کام کرتا ہے",
+how_body:"رپورٹس کو ایک اکائی میں بدلا جاتا ہے، معمول کی حد سے جانچا جاتا ہے، ناممکن تبدیلیوں کی جانچ ہوتی ہے، وقت کے ساتھ رجحان ناپا جاتا ہے، پھر شدت اور خراب رجحان کے مطابق درجہ بندی ہوتی ہے۔ مشتبہ نمونہ غلطیاں رجحان سے خارج کر کے 'دوبارہ ٹیسٹ' کا مشورہ دیا جاتا ہے۔",
+author:"احمد فراز خان کی تخلیق"},
+ar:{tagline:"حارس اتجاهات تقارير المختبر: تنبيه آمن للوحدات، فحص للقفزات المستحيلة، وقائمة مرتبة بما تناقشه مع طبيبك أولًا — بلغة بسيطة.",
+language:"اللغة",disclaimer:"بيانات تجريبية اصطناعية فقط — تعليمية وليست تشخيصًا. ناقش تقاريرك الحقيقية دائمًا مع طبيبك.",
+stat_results:"نتيجة اصطناعية (6 مرضى × 8 زيارات × 11 مؤشرًا)",stat_flag:"تنبيه النطاق المرجعي مقابل الحقيقة الموسومة",
+stat_trend:"دقة اتجاه الترند (61/66 سلسلة)",stat_delta:"أخطاء عينات محقونة كشفها فحص الدلتا",
+stat_abstain:"امتناع آمن عند غياب الوحدة أو جهلها — لا تخمين أبدًا",
+followups:"ناقش مع طبيبك أولًا (مرتبة)",th_patient:"المريض",th_marker:"المؤشر",th_latest:"الأحدث",th_trend:"الاتجاه",th_score:"النتيجة",
+charts:"رسوم حقيقية من التشغيل التجريبي",how:"كيف يعمل",
+how_body:"تُوحَّد الوحدات، وتُقارن القيم بالنطاقات المرجعية، وتُفحص القفزات المستحيلة، ويُقاس الاتجاه عبر الزمن، ثم تُرتب الأولويات حسب الشدة والاتجاه السلبي. أخطاء العينات المشتبه بها تُستبعد مع اقتراح إعادة الفحص.",
+author:"بناء أحمد فراز خان"},
+zh:{tagline:"化验报告趋势守护者：单位安全的标记、疑似样本错误的突变检查，以及优先与医生讨论事项的排序清单——通俗易懂。",
+language:"语言",disclaimer:"仅为合成演示数据——教育用途，不是诊断。请始终与您的医生讨论真实报告。",
+stat_results:"合成结果（6 名患者 × 8 次就诊 × 11 项指标）",stat_flag:"参考范围标记与标注真值对比",
+stat_trend:"趋势方向准确率（61/66 序列）",stat_delta:"突变检查捕获的注入样本错误",
+stat_abstain:"单位缺失/未知时安全弃权——从不猜测",
+followups:"优先与医生讨论（已排序）",th_patient:"患者",th_marker:"指标",th_latest:"最新值",th_trend:"趋势",th_score:"分数",
+charts:"演示运行的真实图表",how:"工作原理",
+how_body:"报告先统一单位，再与参考范围比较，检查不可能的跳变，测量随时间变化的趋势（每月斜率、渐变与突跳），最后按严重程度×不利趋势排序。疑似样本错误会从趋势中排除并建议复检。",
+author:"由 Ahmad Faraz Khan 构建"}};
+const TREND={en:{rising:"rising",falling:"falling"},ur:{rising:"بڑھ رہا ہے",falling:"کم ہو رہا ہے"},
+ar:{rising:"يرتفع",falling:"ينخفض"},zh:{rising:"上升",falling:"下降"}};
+function setLang(lang){
+  const dict=I18N[lang]||I18N.en;
+  document.documentElement.lang=lang;
+  document.documentElement.dir=(lang==="ur"||lang==="ar")?"rtl":"ltr";
+  document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=dict[el.dataset.i18n]||"";});
+  document.getElementById("rows").innerHTML=FOLLOWUPS.map(f=>
+    `<tr><td>${f[0]}</td><td>${f[1]}</td><td>${f[2]}</td><td><span class="pill">${TREND[lang][f[3]]}</span></td><td>${f[4]}</td></tr>`).join("");
+  document.getElementById("lang").value=lang;
+  try{localStorage.setItem("labtrend-lang",lang);}catch(e){}
+}
+document.getElementById("lang").addEventListener("change",e=>setLang(e.target.value));
+setLang((()=>{try{return localStorage.getItem("labtrend-lang")||"en";}catch(e){return "en";}})());
+</script>
+</body>
+</html>

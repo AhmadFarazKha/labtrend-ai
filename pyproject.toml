@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "labtrend-ai"
+version = "1.0.0"
+description = "Lab-report trend guardian: unit-safe flagging, delta checks for possible sample errors, trend analysis and ranked doctor-discussion follow-ups in plain English and Urdu. Offline, pure Python stdlib, synthetic demo data, not a diagnosis."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Ahmad Faraz Khan" }]
+keywords = ["health-tech", "lab-reports", "document-ai", "trend-analysis", "urdu", "ai"]
+
+[tool.setuptools]
+packages = ["labtrend"]
